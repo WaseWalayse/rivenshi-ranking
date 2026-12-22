@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rivenshi · Ranking krajowy</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100vh;background:white;color:#323232;font:14px "Segoe UI",sans-serif}
+main{width:min(100%,432px);box-sizing:border-box;height:337px;border:1px solid #e6e5e3;border-radius:11px;padding:0 18px;position:relative}
+header,footer,.row,.axis{display:flex;align-items:center;justify-content:space-between}
+header{height:54px;border-bottom:1px solid #e7e6e4}
+h1{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+a{font-size:12px;color:#516779;text-decoration:none}a:hover{text-decoration:underline}
+.row{height:76px;justify-content:flex-start;gap:14px}
+strong{font-size:37px;letter-spacing:-1.6px;color:#21496a;font-weight:650}
+time,span{display:block;font-size:12px;color:#586e7e}span{font-weight:600;color:#33495a}
+.ice{margin-left:auto;width:20%;max-width:80px}
+section{position:relative;touch-action:pan-y;cursor:crosshair}
+section svg{display:block;width:100%;height:139px;background:repeating-linear-gradient(transparent 0 33px,#edf3f7 33px 34px)}
+aside{position:absolute;background:white;color:#234662;border:1px solid #d5e6f4;border-radius:9px;padding:7px 10px;box-shadow:0 4px 14px #21496a20;pointer-events:none;font-size:12px;line-height:1.55;white-space:nowrap;z-index:2}
+.axis,footer{font-size:12px;color:#546a7a}
+.axis{height:26px;padding:0 4px}
+footer{height:38px;border-top:1px solid #e7e6e4}
+@media(max-width:355px){main{padding:0 10px}.ice{width:14%}a{font-size:11px}h1{font-size:14px}}
+</style>
+<main>
+<header><h1><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true" style="flex:none">
+<g stroke="#284c38" stroke-width="1.6" stroke-linejoin="round">
+<path fill="#f04443" stroke="#912631" d="M7 17Q12 1 21 2Q29 2 36 11L33 13L26 10L29 16Z"/>
+<path fill="white" stroke="#82929c" d="M6 17Q4 14 8 12Q18 9 29 13Q33 15 30 19Z"/>
+<ellipse cx="35" cy="12" rx="4" ry="4" fill="white" stroke="#82929c"/>
+<path fill="#86d85c" d="M4 23C1 14 13 10 17 17H22C27 10 38 15 35 23C46 40 -6 42 4 23Z"/>
+<ellipse cx="19.5" cy="31" rx="12" ry="4.6" fill="#def59e" stroke="none"/>
+<g fill="white" stroke="none"><ellipse cx="10.5" cy="20" rx="4" ry="4.5"/><ellipse cx="28.5" cy="20" rx="4" ry="4.5"/></g>
+<path stroke="#172f24" stroke-width="5" stroke-linecap="round" d="M11 20v1M28 20v1"/>
+<path stroke="#ff9287" stroke-width="3" stroke-linecap="round" d="M6 27h3M30 27h3"/>
+<path d="M13 27Q19.5 34 26 27" fill="none" stroke-linecap="round" stroke-width="2"/>
+</g></svg>Ranking krajowy</h1><a href="https://psnprofiles.com/Rivenshi" target="_blank" rel="noopener">Rivenshi ↗</a></header>
+<div class="row"><strong></strong><div><span></span><time></time></div>
+<svg class="ice" viewBox="0 0 84 54" aria-hidden="true">
+<defs><g id="arm"><path d="M0 0V-18M-5-14L0-9L5-14"/></g><g id="flake" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></g></defs>
+<use href="#flake" transform="translate(49 22) rotate(15)" color="#80cdf0"/><use href="#flake" transform="translate(17 35) scale(.63)" color="#a2aaf5"/><path fill="#f3bf43" d="M17 3Q18 11 23 11Q18 12 17 19Q16 12 11 11Q16 11 17 3M71 30Q72 39 78 39Q72 40 71 48Q70 40 64 39Q70 39 71 30"/>
+</svg></div>
+<section tabindex="0" aria-label="Historia pozycji. Użyj strzałek w lewo i w prawo.">
+<svg aria-hidden="true"><defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#98dafa" stop-opacity=".5"/><stop offset="1" stop-color="#d6ebff" stop-opacity=".12"/></linearGradient></defs>
+<polygon fill="url(#wash)"/>
+<polyline id="real" fill="none" stroke="#197ead" stroke-width="3" stroke-linejoin="round"/>
+<line y1="0" y2="139" stroke="#5795c0" stroke-dasharray="3 3"/>
+<circle r="5" stroke="#197ead" stroke-width="3" fill="white"/></svg>
+<aside hidden></aside></section>
+<div class="axis"></div><footer>PSNProfiles<div>Codziennie · 20:00</div></footer></main><script>
+const data = [["2026-12-22",1171]];
+const current=data.length-1;
+const q=s=>document.querySelector(s), box=q('section'), tip=q('aside'), last=data.length-1;
+const ranks=data.map(d=>d[1]), dates=data.map(d=>Date.parse(d[0])), lo=Math.min(...ranks), hi=Math.max(...ranks);
+const date=i=>new Date(dates[i]).toLocaleDateString('pl-PL',{dateStyle:'long',timeZone:'UTC'});
+let i=last,pts;
+q('strong').textContent='#'+ranks[current];
+q('time').textContent=date(current);
+const change=ranks[current-1]-ranks[current];
+q('span').textContent=!current?'Pierwszy pomiar':(change>0?'↑ '+change:change<0?'↓ '+(-change):'Bez zmian')+' od poprzedniego pomiaru';
+const short=j=>new Date(dates[j]).toLocaleDateString('pl-PL',{day:'numeric',month:'short',timeZone:'UTC'});
+q('.axis').innerHTML=Array.from({length:Math.min(last+1,4)},(_,j)=>'<div>'+short(Math.round(j*last/Math.max(1,Math.min(last,3))))+'</div>').join('');
+if(!last)q('.axis').style.justifyContent='center';function show(j,active=true){
+ i=j;
+ const [x,y]=pts[j];
+ q('section line').style.visibility=active?'visible':'hidden';
+ for(const a of ['x1','x2'])q('section line').setAttribute(a,x);
+ q('circle').setAttribute('cx',x);
+ q('circle').setAttribute('cy',y);
+ tip.hidden=!active;
+ tip.innerHTML='<b>Ranking krajowy #'+ranks[j]+'</b><br>'+date(j);
+ tip.style.left=Math.max(0,Math.min(x-tip.offsetWidth/2,box.clientWidth-tip.offsetWidth))+'px';
+ tip.style.top=(y>=70?y-tip.offsetHeight-12:y+12)+'px';
+}
+function draw(){
+ const w=box.clientWidth;
+ pts=ranks.map((r,j)=>[last?16+(w-32)*(dates[j]-dates[0])/(dates[last]-dates[0]):w/2,hi===lo?69:12+115*(r-lo)/(hi-lo)]);
+ q('polygon').setAttribute('points',pts.join(' ')+' '+pts[last][0]+',139 '+pts[0][0]+',139');
+ q('#real').setAttribute('points',pts.slice(0,current+1).join(' '));
+ show(current,false);
+}
+draw();
+new ResizeObserver(draw).observe(box);
+box.onpointermove=box.onpointerdown=e=>{
+ const x=e.clientX-box.getBoundingClientRect().left;
+ show(pts.reduce((a,p,j)=>Math.abs(p[0]-x)<Math.abs(pts[a][0]-x)?j:a,0));
+};
+box.onpointerleave=e=>{if(e.pointerType==='mouse')show(current,false)};
+box.onfocus=()=>show(i);
+box.onblur=()=>show(current,false);
+box.onkeydown=e=>{
+ if(e.key==='ArrowRight')show(Math.min(i+1,last));
+ if(e.key==='ArrowLeft')show(Math.max(i-1,0));
+ if(e.key==='Escape')show(current,false);
+};
+</script></html>
+
+
