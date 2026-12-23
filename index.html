@@ -46,7 +46,7 @@ footer{height:38px;border-top:1px solid #e7e6e4}
 <circle r="5" stroke="#197ead" stroke-width="3" fill="white"/></svg>
 <aside hidden></aside></section>
 <div class="axis"></div><footer>PSNProfiles<div>Codziennie · 20:00</div></footer></main><script>
-const data = [["2026-12-22",1172]];
+const data = [["2026-12-22",1172],["2026-12-23",1173]];
 const current=data.length-1;
 const q=s=>document.querySelector(s), box=q('section'), tip=q('aside'), last=data.length-1;
 const ranks=data.map(d=>d[1]), dates=data.map(d=>Date.parse(d[0])), lo=Math.min(...ranks), hi=Math.max(...ranks);
