@@ -57,6 +57,7 @@ q('time').textContent=date(current);
 const monday=dates[current]-((new Date(dates[current]).getUTCDay()+6)%7)*86400000;
 const change=ranks[dates.findIndex(d=>d>=monday)]-ranks[current];
 q('span').textContent=(change>0?'+':change===0?'±':'')+change+' w tym tygodniu';
+q('span').style.color=change>0?'#167443':change<0?'#bf3542':'#666b73';
 const short=j=>new Date(dates[j]).toLocaleDateString('pl-PL',{day:'numeric',month:'short',timeZone:'UTC'});
 q('.axis').innerHTML=Array.from({length:Math.min(last+1,4)},(_,j)=>'<div>'+short(Math.round(j*last/Math.max(1,Math.min(last,3))))+'</div>').join('');
 if(!last)q('.axis').style.justifyContent='center';function show(j,active=true){
