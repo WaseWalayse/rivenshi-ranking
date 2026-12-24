@@ -91,6 +91,38 @@ box.onkeydown=e=>{
  if(e.key==='ArrowLeft')show(Math.max(i-1,0));
  if(e.key==='Escape')show(current,false);
 };
+function watchRanking(){
+ if(location.protocol!=='https:'||document.documentElement.hasAttribute('data-rank-watch'))return;
+ const read=s=>JSON.parse(s.match(/^const data = (\[.*\]);/m)?.[1]||'[]').at(-1);
+ const currentRow=read(Array.from(document.scripts,s=>s.textContent).join('\n'));
+ if(!currentRow)return;
+ document.documentElement.setAttribute('data-rank-watch','1');
+ let next=0,checking=false;
+ async function check(){
+  if(checking||Date.now()<next)return;
+  checking=true;
+  const now=new Date();
+  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  next=Date.now()+(now.getHours()>=20&&currentRow[0]<today?30000:300000);
+  if(now.getHours()<20)next=Math.min(next,new Date(now).setHours(20,0,0,0));
+  try{
+   const url=new URL(location.href);
+   url.searchParams.set('_rank',String(Date.now()));
+   const response=await fetch(url.href,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+   if(!response.ok)return;
+   const latest=read(await response.text());
+   if(!latest||!Number.isSafeInteger(latest[1])||latest[1]<1)return;
+   if(latest[0]>currentRow[0]||(latest[0]===currentRow[0]&&latest[1]!==currentRow[1])){
+    location.replace(url.href);
+   }
+  }catch{}finally{checking=false;}
+ }
+ setInterval(check,30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+ window.addEventListener('pageshow',check);
+ check();
+}
+watchRanking();
 </script></html>
 
 
