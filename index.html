@@ -54,7 +54,7 @@ const ranks=data.map(d=>d[1]), dates=data.map(d=>Date.parse(d[0])), lo=Math.min(
 const date=i=>new Date(dates[i]).toLocaleDateString('pl-PL',{dateStyle:'long',timeZone:'UTC'});
 let i=last,pts;
 q('strong').textContent='#'+ranks[current];
-q('time').textContent=date(current)+(late[data[current][0]]?' (uzupełniono)':'');
+q('time').textContent=date(current);
 const monday=dates[current]-((new Date(dates[current]).getUTCDay()+6)%7)*86400000;
 const change=ranks[dates.findIndex(d=>d>=monday)]-ranks[current];
 q('span').textContent=(change>0?'+':change===0?'±':'')+change+' w tym tygodniu';
@@ -69,7 +69,7 @@ if(!last)q('.axis').style.justifyContent='center';function show(j,active=true){
  q('circle').setAttribute('cx',x);
  q('circle').setAttribute('cy',y);
  tip.hidden=!active;
- tip.innerHTML='<b>Ranking krajowy #'+ranks[j]+'</b><br>'+date(j)+(late[data[j][0]]?'<br>Odczyt '+late[data[j][0]]:'');
+ tip.innerHTML='<b>Ranking krajowy #'+ranks[j]+'</b><br>'+date(j);
  tip.style.left=Math.max(0,Math.min(x-tip.offsetWidth/2,box.clientWidth-tip.offsetWidth))+'px';
  tip.style.top=(y>=70?y-tip.offsetHeight-12:y+12)+'px';
 }
