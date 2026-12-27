@@ -11,11 +11,12 @@ jobs:
     steps:
       - name: Check public profile
         run: |
-          curl -sS --max-time 25 -o /tmp/profile -w 'HTTP %{http_code}\n' https://psnprofiles.com/Rivenshi
+          timeout 75 google-chrome --headless --disable-dev-shm-usage --dump-dom https://psnprofiles.com/Rivenshi > /tmp/profile 2>/tmp/chrome.log
           python3 - <<'PY'
           import re, html
           s=html.unescape(re.sub('<[^>]*>', ' ',open('/tmp/profile').read()))
           print('Rivenshi:', 'Rivenshi' in s)
           print('Country Rank:',re.findall(r'([\d,]+)\s*Country\s*Rank',s,re.I))
           print('Browser challenge:', 'Just a moment' in s or 'Attention Required' in s)
+          if not re.search(r'[\d,]+\s*Country\s*Rank',s,re.I): raise SystemExit('Country Rank unavailable')
           PY
