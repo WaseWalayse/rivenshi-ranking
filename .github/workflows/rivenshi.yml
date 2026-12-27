@@ -1,22 +1,81 @@
 name: Rivenshi
 on:
+  schedule:
+    - cron: '0 20 * * *'
+      timezone: Europe/Warsaw
   workflow_dispatch:
   push:
     paths: ['.github/workflows/rivenshi.yml']
 permissions: {}
+env:
+  TZ: Europe/Warsaw
+concurrency: rivenshi-daily
 jobs:
-  test:
+  read:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
+    outputs:
+      rank: ${{ steps.profile.outputs.rank }}
+      date: ${{ steps.profile.outputs.date }}
     steps:
-      - name: Check public profile
+      - name: PSNProfiles Country Rank
+        id: profile
         run: |
           timeout 75 google-chrome --headless --disable-dev-shm-usage --dump-dom https://psnprofiles.com/Rivenshi > /tmp/profile 2>/tmp/chrome.log
           python3 - <<'PY'
-          import re, html
-          s=html.unescape(re.sub('<[^>]*>', ' ',open('/tmp/profile').read()))
-          print('Rivenshi:', 'Rivenshi' in s)
-          print('Country Rank:',re.findall(r'([\d,]+)\s*Country\s*Rank',s,re.I))
-          print('Browser challenge:', 'Just a moment' in s or 'Attention Required' in s)
-          if not re.search(r'[\d,]+\s*Country\s*Rank',s,re.I): raise SystemExit('Country Rank unavailable')
+          import datetime, os, re, html
+          raw=open('/tmp/profile').read()
+          s=html.unescape(re.sub('<[^>]*>', ' ',raw))
+          matches=re.findall(r'(?<![\d,])([1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)\s*Country\s*Rank\b',s,re.I)
+          if len(matches)!=1 or not re.search(r"<title>\s*Rivenshi['’]s PSN Profile",html.unescape(raw),re.I):
+              reason='weryfikacja przeglądarki' if 'Just a moment' in s or 'Attention Required' in s else 'brak potwierdzonego wyniku'
+              msg='PSNProfiles: '+reason+'. Pominięto zapis. Potrzebny Tampermonkey.'
+              print('::warning::'+msg)
+              print(msg,file=open(os.environ['GITHUB_STEP_SUMMARY'],'a'))
+              raise SystemExit(0)
+          rank=int(matches[0].replace(',',''))
+          now=datetime.datetime.now()
+          print('Country Rank:',rank)
+          if now.hour>=20:
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+                  print('rank='+str(rank),file=out)
+                  print('date='+now.date().isoformat(),file=out)
+          PY
+  save:
+    if: github.event_name == 'schedule' && needs.read.outputs.rank != ''
+    needs: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - name: Zapisz tylko brakujący dzień
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RANK: ${{ needs.read.outputs.rank }}
+          DAY: ${{ needs.read.outputs.date }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,re,subprocess
+          repo='repos/'+os.environ['GITHUB_REPOSITORY']
+          path=repo+'/contents/index.html'
+          day=os.environ['DAY']
+          rank=int(os.environ['RANK'])
+          for attempt in range(3):
+              f=json.loads(subprocess.check_output(['gh','api',path+'?ref=main']))
+              src=base64.b64decode(f['content']).decode()
+              m=re.search(r'^const data = (\[.*\]);',src,re.M)
+              rows=json.loads(m[1])
+              if any(d==day for d,n in rows):
+                  print('Pomiar już istnieje.');break
+              rows.append([day,rank])
+              dst=src[:m.start(1)]+json.dumps(sorted(rows),separators=(',',':'))+src[m.end(1):]
+              payload=dict(branch='main',sha=f['sha'],message='Rivenshi – '+day,content=base64.b64encode(dst.encode()).decode())
+              r=subprocess.run(['gh','api','-X','PUT',path,'--input','-','--silent'],input=json.dumps(payload),text=True,capture_output=True)
+              if r.returncode==0:
+                  subprocess.run(['gh','api','-X','POST',repo+'/pages/builds'],check=True)
+                  break
+              if '409' not in r.stderr: raise RuntimeError(r.stderr)
+          else: raise RuntimeError('Konflikt zapisu')
           PY
