@@ -20,20 +20,32 @@ jobs:
     steps:
       - name: PSNProfiles Country Rank
         id: profile
+        env:
+          SCRAPELY_TOKEN: ${{ secrets.SCRAPELY_TOKEN }}
         run: |
-          timeout 75 google-chrome --headless --disable-dev-shm-usage --dump-dom https://psnprofiles.com/Rivenshi > /tmp/profile 2>/tmp/chrome.log
           python3 - <<'PY'
-          import datetime, os, re, html
-          raw=open('/tmp/profile').read()
-          s=html.unescape(re.sub('<[^>]*>', ' ',raw))
-          matches=re.findall(r'(?<![\d,])([1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)\s*Country\s*Rank\b',s,re.I)
-          if len(matches)!=1 or not re.search(r"<title>\s*Rivenshi['’]s PSN Profile",html.unescape(raw),re.I):
-              reason='weryfikacja przeglądarki' if 'Just a moment' in s or 'Attention Required' in s else 'brak potwierdzonego wyniku'
-              msg='PSNProfiles: '+reason+'. Pominięto zapis. Potrzebny Tampermonkey.'
-              print('::warning::'+msg)
-              print(msg,file=open(os.environ['GITHUB_STEP_SUMMARY'],'a'))
+          import datetime, os, json, http.client
+          token=os.environ.pop('SCRAPELY_TOKEN','').strip()
+          if not token:
+              print('::warning::Brak SCRAPELY_TOKEN. Pozostaje Tampermonkey.')
               raise SystemExit(0)
-          rank=int(matches[0].replace(',',''))
+          conn=http.client.HTTPSConnection('api.scrape.ly',timeout=150)
+          conn.request('POST','/v2/actors/echofield~psnprofiles-scraper/run-sync-get-dataset-items',
+                       json.dumps({'profiles':['Rivenshi']}),
+                       {'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+          response=conn.getresponse()
+          if response.status not in (200,201):
+              raise SystemExit(f'Scrape.ly HTTP {response.status}. Pozostaje Tampermonkey.')
+          rows=json.load(response)
+          if not isinstance(rows,list) or len(rows)!=1:
+              raise SystemExit('Oczekiwano jednego wyniku')
+          row=rows[0]
+          rank=row.get('countryRank')
+          if row.get('psnId')!='Rivenshi' or row.get('accountStatus')!='public' or type(rank)!=int or rank<1:
+              raise SystemExit('Brak potwierdzonego rankingu Rivenshi')
+          stamp=datetime.datetime.fromisoformat(row['scrapedAt'].replace('Z','+00:00'))
+          if abs((datetime.datetime.now(datetime.timezone.utc)-stamp).total_seconds())>900:
+              raise SystemExit('Nieaktualny pomiar')
           now=datetime.datetime.now()
           print('Country Rank:',rank)
           if now.hour>=20:
