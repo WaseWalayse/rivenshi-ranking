@@ -1,0 +1,21 @@
+name: Rivenshi
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/rivenshi.yml']
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public profile
+        run: |
+          curl -sS --max-time 25 -o /tmp/profile -w 'HTTP %{http_code}\n' https://psnprofiles.com/Rivenshi
+          python3 - <<'PY'
+          import re, html
+          s=html.unescape(re.sub('<[^>]*>', ' ',open('/tmp/profile').read()))
+          print('Rivenshi:', 'Rivenshi' in s)
+          print('Country Rank:',re.findall(r'([\d,]+)\s*Country\s*Rank',s,re.I))
+          print('Browser challenge:', 'Just a moment' in s or 'Attention Required' in s)
+          PY
