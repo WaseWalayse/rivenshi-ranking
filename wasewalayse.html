@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WaseWalayse · Ranking krajowy</title>
+<title>WaseWalayse · Ranking światowy</title>
 <style>
 body{margin:0;display:grid;place-items:center;min-height:100vh;background:white;color:#323232;font:14px "Segoe UI",sans-serif}
 main{width:min(100%,432px);box-sizing:border-box;height:298px;border:1px solid #e6e5e3;border-radius:11px;padding:0 18px;position:relative}
@@ -20,7 +20,7 @@ aside{position:absolute;background:white;color:#234662;border:1px solid #d5e6f4;
 @media(max-width:355px){main{padding:0 10px}a{font-size:11px}h1{font-size:14px}}
 </style>
 <main>
-<header><h1>Ranking krajowy</h1><a href="https://psnprofiles.com/WaseWalayse" target="_blank" rel="noopener">WaseWalayse ↗</a></header>
+<header><h1>Ranking światowy</h1><a href="https://psnprofiles.com/WaseWalayse" target="_blank" rel="noopener">WaseWalayse ↗</a></header>
 <div class="row"><strong></strong><div><span></span><time></time></div>
 </div>
 <section tabindex="0" aria-label="Historia pozycji. Użyj strzałek w lewo i w prawo.">
@@ -31,7 +31,7 @@ aside{position:absolute;background:white;color:#234662;border:1px solid #d5e6f4;
 <circle r="5" stroke="#197ead" stroke-width="3" fill="white"/></svg>
 <aside hidden></aside></section>
 <div class="axis"></div></main><script>
-const data = [["2027-01-01",77]];
+const data = [["2027-01-01",2651]];
 const late = {};
 const current=data.length-1;
 const q=s=>document.querySelector(s), box=q('section'), tip=q('aside'), last=data.length-1;
@@ -54,7 +54,7 @@ if(!last)q('.axis').style.justifyContent='center';function show(j,active=true){
  q('circle').setAttribute('cx',x);
  q('circle').setAttribute('cy',y);
  tip.hidden=!active;
- tip.innerHTML='<b>Ranking krajowy #'+ranks[j]+'</b><br>'+date(j);
+ tip.innerHTML='<b>Ranking światowy #'+ranks[j]+'</b><br>'+date(j);
  tip.style.left=Math.max(0,Math.min(x-tip.offsetWidth/2,box.clientWidth-tip.offsetWidth))+'px';
  tip.style.top=(y>=70?y-tip.offsetHeight-12:y+12)+'px';
 }
