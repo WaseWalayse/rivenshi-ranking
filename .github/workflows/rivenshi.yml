@@ -27,8 +27,10 @@ jobs:
           import datetime, os, json, http.client
           token=os.environ.pop('SCRAPELY_TOKEN','').strip()
           if not token:
-              print('::warning::Brak SCRAPELY_TOKEN. Pozostaje Tampermonkey.')
-              raise SystemExit(0)
+              if os.environ['GITHUB_EVENT_NAME']=='push':
+                  print('::warning::Brak SCRAPELY_TOKEN. Test pominięty.')
+                  raise SystemExit(0)
+              raise SystemExit('Brak SCRAPELY_TOKEN. Pomiar nie został wykonany.')
           conn=http.client.HTTPSConnection('api.scrape.ly',timeout=150)
           conn.request('POST','/v2/actors/echofield~psnprofiles-scraper/run-sync-get-dataset-items',
                        json.dumps({'profiles':['Rivenshi']}),
@@ -48,10 +50,15 @@ jobs:
               raise SystemExit('Nieaktualny pomiar')
           now=datetime.datetime.now()
           print('Country Rank:',rank)
-          if now.hour>=20:
+          day=now.date()
+          if now.hour<6:
+              day-=datetime.timedelta(days=1)
+          elif now.hour<20 and os.environ['GITHUB_EVENT_NAME']=='schedule':
+              raise SystemExit('Poza oknem 20:00–06:00')
+          if os.environ['GITHUB_EVENT_NAME']=='schedule':
               with open(os.environ['GITHUB_OUTPUT'],'a') as out:
                   print('rank='+str(rank),file=out)
-                  print('date='+now.date().isoformat(),file=out)
+                  print('date='+day.isoformat(),file=out)
           PY
   save:
     if: github.event_name == 'schedule' && needs.read.outputs.rank != ''
